@@ -117,7 +117,7 @@ export async function sendAppEmail(groupId: string, opts: { dryRun?: boolean } =
         groupName,
         hostFirstName: primary?.name.split(/\s+/)[0] ?? 'your host',
         countrySlug: group.country_slug,
-        appUrl: `${SITE_URL}/group/${groupId}?token=${m.member_token}&install=1`,
+        appUrl: `${SITE_URL}/group/${groupId}?token=${m.member_token}&install=1&src=app_email`,
       }),
       replyTo: primary?.email,
     });

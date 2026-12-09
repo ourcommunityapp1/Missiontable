@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { getMembersForGroup, getGroupHosts, authorizeHostForGroup } from '@/lib/queries';
 import { esc } from '@/lib/escapeHtml';
 import { trackServer } from '@/lib/mixpanelServer';
+import { recipeRedirectUrl } from '@/lib/memberActions';
 import type { KitRow } from '@/lib/database.types';
 import { Resend } from 'resend';
 
@@ -49,7 +50,7 @@ export async function approveMember(token: string, membershipId: string, groupId
   if (member?.email) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
-      const groupUrl = `https://missiontable.org/group/${groupId}?token=${member.member_token}`;
+      const groupUrl = `https://missiontable.org/group/${groupId}?token=${member.member_token}&src=welcome_email`;
       await resend.emails.send({
         from: 'Mission Table <noreply@requesttojoin.missiontable.org>',
         to: member.email,
@@ -96,7 +97,7 @@ export async function resendKit(token: string, kitId: string, groupId: string, g
     year: 'numeric',
   });
 
-  function buildHtml(k: KitRow, groupUrl: string) {
+  function buildHtml(k: KitRow, groupUrl: string, recipeHref: string | null = k.recipe_url) {
     return `
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#333">
         <h2 style="font-size:24px;margin-bottom:4px">${esc(groupDisplayName)} — ${dateLabel} Kit</h2>
@@ -113,7 +114,7 @@ export async function resendKit(token: string, kitId: string, groupId: string, g
 
         ${k.recipe_name ? `
         <h3 style="font-size:14px;text-transform:uppercase;letter-spacing:0.08em;border-top:2px solid #000;padding-top:16px;margin-top:0">Recipe</h3>
-        <p style="margin:4px 0">${k.recipe_url ? `<a href="${esc(k.recipe_url)}" style="color:#000;font-weight:bold">${esc(k.recipe_name)}</a>` : esc(k.recipe_name)}</p>
+        <p style="margin:4px 0">${recipeHref ? `<a href="${esc(recipeHref)}" style="color:#000;font-weight:bold">${esc(k.recipe_name)}</a>` : esc(k.recipe_name)}</p>
         ${k.side_dish ? `<p style="color:#555;font-size:14px">Side dish: ${esc(k.side_dish)}</p>` : ''}
         ` : ''}
 
@@ -143,12 +144,12 @@ export async function resendKit(token: string, kitId: string, groupId: string, g
 
   try {
     for (const member of members.accepted) {
-      const memberGroupUrl = `https://missiontable.org/group/${groupId}?token=${member.member_token}`;
+      const memberGroupUrl = `https://missiontable.org/group/${groupId}?token=${member.member_token}&src=kit_resend`;
       await resend.emails.send({
         from: 'Mission Table <noreply@requesttojoin.missiontable.org>',
         to: member.email,
         subject: `${groupDisplayName} — ${dateLabel} Kit`,
-        html: buildHtml(kit, memberGroupUrl),
+        html: buildHtml(kit, memberGroupUrl, kit.recipe_url ? recipeRedirectUrl(kit.id, member.member_token, 'kit_resend') : null),
       });
       await trackServer('kit_email_sent', member.member_token, {
         group_id: groupId,

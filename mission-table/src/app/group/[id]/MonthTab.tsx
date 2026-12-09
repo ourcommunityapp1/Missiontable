@@ -72,8 +72,8 @@ function Gathering({ loop, myRsvp, inCount, onAnswer, title }: Pick<Props, 'loop
         <div className="px-4 py-3.5 flex flex-col gap-2.5 border-b border-black">
           <p className="font-fraunces font-semibold text-[20px] text-black">Are you in?</p>
           <div role="group" aria-label="Your answer" className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => answer('in')} className="min-h-[46px] bg-black text-cream font-inter font-bold text-[13px]">We’re in</button>
-            <button type="button" onClick={() => answer('out')} className="min-h-[46px] border-2 border-black font-inter font-semibold text-[13px]">Not this month</button>
+            <button type="button" data-track="rsvp_in" data-track-target="month" onClick={() => answer('in')} className="min-h-[46px] bg-black text-cream font-inter font-bold text-[13px]">We’re in</button>
+            <button type="button" data-track="rsvp_out" data-track-target="month" onClick={() => answer('out')} className="min-h-[46px] border-2 border-black font-inter font-semibold text-[13px]">Not this month</button>
           </div>
         </div>
       ) : (
@@ -82,12 +82,13 @@ function Gathering({ loop, myRsvp, inCount, onAnswer, title }: Pick<Props, 'loop
             {myRsvp === 'in' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
             {myRsvp === 'in' ? 'You’re in' : 'Not this month'}
           </p>
-          <button type="button" onClick={() => setChanging(true)} className="min-h-[40px] px-3 border-2 border-black font-inter text-xs font-semibold">Change</button>
+          <button type="button" data-track="rsvp_change" data-track-target="month" onClick={() => setChanging(true)} className="min-h-[40px] px-3 border-2 border-black font-inter text-xs font-semibold">Change</button>
         </div>
       )}
       <button
         type="button"
         aria-expanded={showWho}
+        data-track="whos_in_toggled"
         onClick={() => setShowWho((v) => !v)}
         className="px-4 min-h-[48px] flex items-center justify-between gap-3 text-left"
       >
@@ -122,7 +123,7 @@ function Plans({ token, loop, onStartInvite }: { token: string; loop: MemberLoop
     const waiting = i.guests.filter((g) => g.status === 'invited').length;
     const pending = !isMine && i.myStatus === 'invited';
     return (
-      <Link key={i.id} href={href(i)} className={`border-2 border-black p-3.5 flex flex-col gap-1 ${pending ? 'bg-cream-dark' : 'bg-cream'}`}>
+      <Link key={i.id} href={href(i)} data-track="meal_invite_opened" data-track-target={i.id} className={`border-2 border-black p-3.5 flex flex-col gap-1 ${pending ? 'bg-cream-dark' : 'bg-cream'}`}>
         {pending && <span className="font-inter font-bold text-[10px] tracking-[0.12em] uppercase text-[#8A3A12]">{i.inviter.name} invited you · answer</span>}
         <span className="font-fraunces font-semibold text-[19px] text-black">{whereOf(i, isMine)}</span>
         <span className="font-inter text-[13px] text-[#3A372F]">
@@ -139,11 +140,11 @@ function Plans({ token, loop, onStartInvite }: { token: string; loop: MemberLoop
       {mine && card(mine, true)}
       {received.map((i) => card(i, false))}
       {mine ? (
-        <Link href={href(mine)} className="min-h-[44px] border-2 border-dashed border-black font-inter text-[13px] font-semibold inline-flex items-center justify-center">
+        <Link href={href(mine)} data-track="my_invite_opened" className="min-h-[44px] border-2 border-dashed border-black font-inter text-[13px] font-semibold inline-flex items-center justify-center">
           Invite more people
         </Link>
       ) : (
-        <button type="button" onClick={onStartInvite} className="min-h-[48px] border-2 border-dashed border-black font-inter text-[13px] font-semibold">
+        <button type="button" data-track="eat_together_started" onClick={onStartInvite} className="min-h-[48px] border-2 border-dashed border-black font-inter text-[13px] font-semibold">
           Host or invite people to eat with you
         </button>
       )}
@@ -178,6 +179,8 @@ function PastMeals({ token, loop, kits }: { token: string; loop: MemberLoopData;
             <button
               type="button"
               aria-expanded={isOpen}
+              data-track={isOpen ? 'past_meal_closed' : 'past_meal_opened'}
+              data-track-target={kit.id}
               onClick={() => setOpen(isOpen ? null : kit.id)}
               className="w-full min-h-[54px] flex items-center justify-between gap-3 text-left"
             >
@@ -192,6 +195,8 @@ function PastMeals({ token, loop, kits }: { token: string; loop: MemberLoopData;
                 <button
                   type="button"
                   aria-pressed={attendance[kit.id]}
+                  data-track="gathered_toggled"
+                  data-track-target={kit.id}
                   onClick={() => void toggleGathered(kit.id)}
                   className={`self-start min-h-[44px] px-4 border-2 border-black font-inter text-xs font-bold tracking-[0.05em] uppercase ${attendance[kit.id] ? 'bg-black text-cream' : 'bg-cream text-black'}`}
                 >

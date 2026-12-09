@@ -92,7 +92,7 @@ export function ShareTable({ token, loop }: { token: string; loop: MemberLoopDat
         />
       </label>
       {error && <p role="alert" className="font-inter text-sm text-[#8A3A12]">{error}</p>}
-      <button type="submit" disabled={status === 'saving'} className="min-h-[48px] bg-black text-cream font-inter font-bold text-[13px] tracking-[0.06em] uppercase disabled:opacity-60">
+      <button type="submit" data-track="table_shared" disabled={status === 'saving'} className="min-h-[48px] bg-black text-cream font-inter font-bold text-[13px] tracking-[0.06em] uppercase disabled:opacity-60">
         {status === 'saving' ? 'Sharing…' : mine ? 'Update' : 'Share with the group'}
       </button>
       {status === 'saved' && <p role="status" className="font-inter text-sm text-black">Shared. Thank you!</p>}

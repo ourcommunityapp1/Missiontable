@@ -52,10 +52,10 @@ function PinnedGathering({ loop, myRsvp, inCount, onAnswer }: Pick<Props, 'loop'
       </div>
       {asking ? (
         <div role="group" aria-label="Your answer" className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => answer('in')} className="min-h-[46px] bg-cream text-black border-2 border-cream font-inter font-bold text-[13px]">
+          <button type="button" data-track="rsvp_in" data-track-target="home" onClick={() => answer('in')} className="min-h-[46px] bg-cream text-black border-2 border-cream font-inter font-bold text-[13px]">
             We’re in
           </button>
-          <button type="button" onClick={() => answer('out')} className="min-h-[46px] border-2 border-cream text-cream font-inter font-semibold text-[13px]">
+          <button type="button" data-track="rsvp_out" data-track-target="home" onClick={() => answer('out')} className="min-h-[46px] border-2 border-cream text-cream font-inter font-semibold text-[13px]">
             Not this month
           </button>
         </div>
@@ -65,7 +65,7 @@ function PinnedGathering({ loop, myRsvp, inCount, onAnswer }: Pick<Props, 'loop'
             {myRsvp === 'in' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
             {myRsvp === 'in' ? 'You’re in' : 'Not this month'}
           </p>
-          <button type="button" onClick={() => setChanging(true)} className="min-h-[40px] px-3 border-2 border-cream font-inter text-xs font-semibold">
+          <button type="button" data-track="rsvp_change" data-track-target="home" onClick={() => setChanging(true)} className="min-h-[40px] px-3 border-2 border-cream font-inter text-xs font-semibold">
             Change
           </button>
         </div>
@@ -115,12 +115,12 @@ function InviteCard({ invite, token, groupId }: { invite: InviteView; token: str
       </p>
       {status === 'invited' ? (
         <div className="grid grid-cols-3 gap-2">
-          <button type="button" disabled={busy} onClick={() => void respond('accepted')} className="min-h-[44px] bg-black text-cream border-2 border-black font-inter text-xs font-bold disabled:opacity-60">Accept</button>
-          <button type="button" disabled={busy} onClick={() => void respond('declined')} className="min-h-[44px] border-2 border-black font-inter text-xs font-semibold disabled:opacity-60">Decline</button>
-          <Link href={details} className="min-h-[44px] border-2 border-black font-inter text-xs font-semibold inline-flex items-center justify-center">Details</Link>
+          <button type="button" disabled={busy} data-track="meal_invite_accept" onClick={() => void respond('accepted')} className="min-h-[44px] bg-black text-cream border-2 border-black font-inter text-xs font-bold disabled:opacity-60">Accept</button>
+          <button type="button" disabled={busy} data-track="meal_invite_decline" onClick={() => void respond('declined')} className="min-h-[44px] border-2 border-black font-inter text-xs font-semibold disabled:opacity-60">Decline</button>
+          <Link href={details} data-track="meal_invite_details" className="min-h-[44px] border-2 border-black font-inter text-xs font-semibold inline-flex items-center justify-center">Details</Link>
         </div>
       ) : (
-        <Link href={details} className="self-start min-h-[36px] inline-flex items-center font-inter text-[13px] font-semibold underline underline-offset-4">
+        <Link href={details} data-track="meal_invite_details" className="self-start min-h-[36px] inline-flex items-center font-inter text-[13px] font-semibold underline underline-offset-4">
           Address and details →
         </Link>
       )}
@@ -171,7 +171,7 @@ export default function HomeTab(props: Props) {
             <p className={`${label} text-warm`}>{hostFirst} sent {monthOf(kit.meeting_date)}’s meal</p>
             <h3 className="font-fraunces font-bold text-[22px] leading-[1.1] text-black">{kit.recipe_name ?? `${monthOf(kit.meeting_date)}’s meal`}</h3>
             {meta && <p className="font-inter text-[13px] text-[#3A372F]">{meta}</p>}
-            <button type="button" onClick={onOpenMonth} className="self-start mt-1 min-h-[40px] px-3.5 bg-black text-cream font-inter text-xs font-bold tracking-[0.06em] uppercase">
+            <button type="button" data-track="open_this_month" onClick={onOpenMonth} className="self-start mt-1 min-h-[40px] px-3.5 bg-black text-cream font-inter text-xs font-bold tracking-[0.06em] uppercase">
               Open the meal →
             </button>
           </article>

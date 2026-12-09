@@ -15,6 +15,7 @@ import InstallCard from './InstallCard';
 import { currentInstallEnv, installMarkedDone, installNudgeAllowed, markInstallDone, snoozeInstall, type InstallEnv } from './installEnv';
 import { setRsvp, markInvitesSeen, recordAppOpen } from './loopActions';
 import { track } from '@/lib/mixpanel';
+import { startMemberActions } from '@/lib/memberActionsClient';
 import type { GroupInfo, KitWithMeta, MemberLoopData } from './loopTypes';
 
 type Tab = 'home' | 'month';
@@ -53,6 +54,14 @@ export default function MemberApp({ token, info, loop, kits, fieldPosts, chatUnr
   );
   const [unread, setUnread] = useState(() => (initialTab(loop.initialTab) === 'home' ? 0 : chatUnread));
   const handledLink = useRef(false);
+
+  // Member action log: records this visit (and which email brought them), then every tap.
+  useEffect(() => {
+    let standalone = false;
+    try { standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true; } catch { /* ignore */ }
+    return startMemberActions(loop.groupId, token, { tab: initialTab(loop.initialTab), standalone });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── Home-screen app ──
   const [install, setInstall] = useState<{ env: InstallEnv } | null>(null);
@@ -201,6 +210,7 @@ export default function MemberApp({ token, info, loop, kits, fieldPosts, chatUnr
           </div>
           <button
             type="button"
+            data-track="invite_friend_opened"
             onClick={() => setFriendInviteOpen(true)}
             aria-label="Invite a friend to the group"
             className="flex-none w-11 h-11 border-2 border-black flex items-center justify-center hover:bg-black hover:text-cream"
@@ -208,7 +218,7 @@ export default function MemberApp({ token, info, loop, kits, fieldPosts, chatUnr
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6" /><path d="M19 8v6M16 11h6" /></svg>
           </button>
         </div>
-        <button type="button" onClick={() => setMembersOpen(true)} className="self-start min-h-[44px] flex items-center gap-2.5">
+        <button type="button" data-track="members_opened" onClick={() => setMembersOpen(true)} className="self-start min-h-[44px] flex items-center gap-2.5">
           <span className="flex" aria-hidden="true">
             {faces.map((m, i) => (
               <span
@@ -230,6 +240,7 @@ export default function MemberApp({ token, info, loop, kits, fieldPosts, chatUnr
               role="tab"
               aria-selected={tab === t.key}
               aria-label={tabName(t)}
+              data-track={`tab_${t.key}`}
               onClick={() => selectTab(t.key)}
               className={`min-h-[46px] -mb-0.5 border-b-[3px] inline-flex items-center justify-center gap-1.5 font-inter text-xs tracking-[0.08em] uppercase ${
                 tab === t.key ? 'border-accent text-black font-bold' : 'border-transparent text-warm font-semibold hover:text-black'
