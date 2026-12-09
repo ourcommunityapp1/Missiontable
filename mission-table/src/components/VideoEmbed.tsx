@@ -98,6 +98,7 @@ export default function VideoEmbed({ url, posterUrl, title }: Props) {
         ) : (
           <button
             type="button"
+            data-track="video_played"
             onClick={() => setPlaying(true)}
             className="absolute inset-0 w-full h-full group"
             aria-label={`Play video from ${title}`}

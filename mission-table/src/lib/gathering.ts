@@ -374,7 +374,7 @@ async function prepareSend(g: LoopGroup, kind: string, D: string, groupName: str
       messages: accepted
         .filter((m) => !rsvps.out.includes(m.id) && !rsvps.in.includes(m.id))
         .map((m) => {
-          const base = `${SITE_URL}/group/${g.id}?token=${m.member_token}`;
+          const base = `${SITE_URL}/group/${g.id}?token=${m.member_token}&src=rsvp_email`;
           return {
             to: m.email,
             replyTo,
@@ -416,7 +416,7 @@ async function prepareSend(g: LoopGroup, kind: string, D: string, groupName: str
       subject: `Thank you for ${longDate(D, { weekday: 'long' })}`,
       html: thanksEmailHtml({
         groupName, hostFirstName: hostFirst, note: body, tables, countryName, photos, prayers,
-        shareUrl: `${SITE_URL}/group/${g.id}?token=${m.member_token}&tab=table`, nextDate,
+        shareUrl: `${SITE_URL}/group/${g.id}?token=${m.member_token}&tab=table&src=thanks_email`, nextDate,
       }),
     })),
   };

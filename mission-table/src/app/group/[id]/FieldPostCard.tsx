@@ -79,6 +79,7 @@ export default function FieldPostCard({ post, token, currentMemberId, countryNam
           <button
             type="button"
             aria-pressed={reaction.active}
+            data-track="field_post_reacted"
             onClick={() => void react()}
             className={`min-h-[40px] px-3 border-2 font-inter text-xs font-semibold transition-colors ${
               reaction.active ? 'bg-accent border-accent text-cream' : 'border-black bg-cream text-black hover:bg-black hover:text-cream'
@@ -89,6 +90,7 @@ export default function FieldPostCard({ post, token, currentMemberId, countryNam
           <button
             type="button"
             aria-expanded={open}
+            data-track="field_post_comments_toggled"
             onClick={() => setOpen((v) => !v)}
             className="min-h-[40px] px-3 border-2 border-black bg-cream font-inter text-xs font-semibold text-black hover:bg-black hover:text-cream transition-colors"
           >

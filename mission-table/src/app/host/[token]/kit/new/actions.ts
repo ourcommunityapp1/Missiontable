@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { getMembersForGroup, getGroupHosts, authorizeHostForGroup } from '@/lib/queries';
 import { esc } from '@/lib/escapeHtml';
 import { trackServer } from '@/lib/mixpanelServer';
+import { recipeRedirectUrl } from '@/lib/memberActions';
 import { Resend } from 'resend';
 
 export type CreateKitResult =
@@ -68,7 +69,7 @@ export async function createKit(
       year: 'numeric',
     });
 
-    function buildKitHtml(groupUrl: string) {
+    function buildKitHtml(groupUrl: string, recipeHref: string | null = recipeUrl) {
       return `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#333">
           <h2 style="font-size:24px;margin-bottom:4px">${esc(groupDisplayName)} — ${dateLabel} Kit</h2>
@@ -85,7 +86,7 @@ export async function createKit(
 
           ${recipeName ? `
           <h3 style="font-size:14px;text-transform:uppercase;letter-spacing:0.08em;border-top:2px solid #000;padding-top:16px;margin-top:0">Recipe</h3>
-          <p style="margin:4px 0">${recipeUrl ? `<a href="${esc(recipeUrl)}" style="color:#000;font-weight:bold">${esc(recipeName)}</a>` : esc(recipeName)}</p>
+          <p style="margin:4px 0">${recipeHref ? `<a href="${esc(recipeHref)}" style="color:#000;font-weight:bold">${esc(recipeName)}</a>` : esc(recipeName)}</p>
           ${sideDish ? `<p style="color:#555;font-size:14px">Side dish: ${esc(sideDish)}</p>` : ''}
           ` : ''}
 
@@ -115,12 +116,12 @@ export async function createKit(
 
     try {
       for (const member of members.accepted) {
-        const memberGroupUrl = `https://missiontable.org/group/${groupId}?token=${member.member_token}`;
+        const memberGroupUrl = `https://missiontable.org/group/${groupId}?token=${member.member_token}&src=kit_email`;
         await resend.emails.send({
           from: `Mission Table <noreply@requesttojoin.missiontable.org>`,
           to: member.email,
           subject: `${groupDisplayName} — ${dateLabel} Kit`,
-          html: buildKitHtml(memberGroupUrl),
+          html: buildKitHtml(memberGroupUrl, recipeUrl && kitId ? recipeRedirectUrl(kitId, member.member_token, 'kit_email') : recipeUrl),
         });
         await trackServer('kit_email_sent', member.member_token, {
           group_id: groupId,

@@ -100,7 +100,7 @@ export async function GET(request: Request) {
   if (member?.email) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
-      const groupUrl = `https://missiontable.org/group/${membership.group_id}?token=${member.member_token}`;
+      const groupUrl = `https://missiontable.org/group/${membership.group_id}?token=${member.member_token}&src=welcome_email`;
       await resend.emails.send({
         from: 'Mission Table <noreply@requesttojoin.missiontable.org>',
         to: member.email,

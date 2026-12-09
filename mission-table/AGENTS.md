@@ -98,3 +98,11 @@ In Mixpanel, create a Funnel with step 1 = `kit_email_sent` and step 2 = `group_
 - The legacy `/api/admin/approve?token=ADMIN_APPROVE_SECRET&groupId=` link only shows a confirmation page on GET; approval needs the POST button (email scanners can't approve).
 - The hidden QA test group (`QA_GROUP_ID`) is kept `pending` and shown only under "Test group" on the admin dashboard.
 - Analytics never receive tokens: autocapture and session replay are off, `$current_url`-style properties are blocked, and `Page View` paths are scrubbed (`safePath`). Local/preview builds don't send analytics (`isTestHost`, and `trackServer` skips when `DISABLE_VIEW_TRACKING=1` or Netlify `CONTEXT` isn't production).
+
+## Member action log (who did what)
+
+- Table `member_actions` (migration 011): one row per tap, link click and "seen" moment on a member's group page, with `action`, `target`, `source` (which email brought them) and `meta`. Query: `docs/discovery/queries.sql` Q13/Q14.
+- Client: `src/lib/memberActionsClient.ts`. `MemberApp` calls `startMemberActions`, which logs `page_opened` (with `?src=`), every tap through one click listener, and `visit_ended` (active seconds). Sent with `sendBeacon` to `/api/act`, which checks the member token (`src/lib/memberActions.ts`).
+- Name a tap with `data-track="snake_name"` (+ `data-track-target`). Unnamed buttons log `button_tapped` with their label, internal links `link_clicked`, other sites `outside_link_clicked` (host + path, never the query). Add `data-track-off` to a container to skip it. `useSeen(action, target)` logs once per visit when something is on screen for a second (meal, scripture, commentary, prayer requests).
+- Named actions also go to Mixpanel under the same name (distinct_id = member token); `button_tapped`/`link_clicked` stay in the table only because labels can contain names.
+- Every member link in emails carries `&src=` (kit_email, kit_resend, rsvp_email, thanks_email, app_email, welcome_email; personal emails use personal_email). Members' recipe links in kit emails go through `/r/recipe/<kitId>?m=<token>&src=…`, which logs `recipe_opened` and forwards only to that kit's own recipe URL.

@@ -90,3 +90,27 @@ where g.status in ('active','full') group by g.country_slug, s.kind order by g.c
 select date_trunc('month', created_at)::date as month, count(*) as groups_started,
        count(*) filter (where status = 'pending') as still_pending
 from groups where id <> '488ee5be-5a52-432d-981e-69488f519a8d' group by 1 order by 1 desc limit 12;
+
+-- Q13. Who did what after an email (member_actions, migration 011). Set the group and the send time.
+--      source = which email brought them (kit_email, kit_resend, rsvp_email, thanks_email, app_email,
+--      welcome_email, personal_email, home_screen); null = opened another way.
+with a as (
+  select m.name, x.action, x.target, x.source, x.meta, x.created_at
+  from member_actions x join members m on m.id = x.member_id
+  where x.group_id = 'c563a4dc-db33-4c1d-a528-8925efa55f5e' and x.created_at >= '2026-12-09 13:54+00'
+)
+select name,
+       min(created_at) filter (where action = 'page_opened') as first_open,
+       string_agg(distinct source, ', ') as came_from,
+       count(*) filter (where action = 'page_opened') as visits,
+       bool_or(action in ('rsvp_in','rsvp_out')) as answered,
+       bool_or(action = 'recipe_opened') as opened_recipe,
+       bool_or(action = 'scripture_seen') as saw_scripture,
+       bool_or(action = 'prayer_requests_seen') as saw_prayers,
+       count(*) filter (where action not in ('page_opened','visit_ended')) as taps_and_views,
+       sum((meta->>'seconds')::int) filter (where action = 'visit_ended') as seconds_on_page
+from a group by name order by first_open nulls last;
+
+-- Q14. One member's full trail, newest first
+-- select action, target, source, meta, created_at from member_actions
+-- where member_id = (select id from members where name = 'Jenny Adel') order by created_at desc limit 100;
